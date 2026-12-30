@@ -1,0 +1,156 @@
+from pathlib import Path
+
+html = r'''<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My AI Coach</title>
+<style>
+:root{--pink:#e879a9;--pink2:#fce7f0;--ink:#342b32;--muted:#817681;--bg:#fff9fc;--card:#fff;--line:#f1dce7;--green:#dff3e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:14px;padding:12px 16px;background:var(--pink);color:white;font-weight:700}
+button.secondary{background:var(--pink2);color:#9e4771}button.ghost{background:white;color:var(--ink);border:1px solid var(--line)}
+.wrap{max-width:1050px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.brand{font-weight:900;font-size:23px;color:#bd5e8b}.brand span{color:var(--ink)}
+nav{display:flex;gap:7px;flex-wrap:wrap}nav button{padding:9px 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 8px 30px #9c52700b;margin-bottom:16px}
+.hero{background:linear-gradient(135deg,#fde8f1,#fff);padding:34px;border-radius:28px;border:1px solid var(--line)}
+h1{font-size:clamp(28px,5vw,43px);margin:8px 0}h2{margin-top:0}p{line-height:1.65}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:white;margin:7px 0 14px}
+label{font-weight:700;font-size:14px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.hidden{display:none!important}.pill{display:inline-block;background:var(--pink2);color:#9e4771;padding:6px 11px;border-radius:99px;font-size:13px}
+.big{font-size:34px;font-weight:800;color:#bd5e8b}.progress{height:9px;background:#f6e7ee;border-radius:99px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--pink);width:0}
+.option{display:block;text-align:right;width:100%;background:#fff7fb;color:var(--ink);border:1px solid var(--line);margin:8px 0}.option.selected{background:var(--pink2);border-color:var(--pink)}
+.chat{height:260px;overflow:auto;background:#fff9fc;border:1px solid var(--line);border-radius:16px;padding:12px}.bubble{padding:10px 13px;border-radius:14px;margin:7px 0;max-width:88%;line-height:1.5}.bot{background:var(--pink2);margin-left:auto}.user{background:#eee9ed;margin-right:auto}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:650px){.wrap{padding:13px}.top{align-items:flex-start;flex-direction:column}.hero{padding:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">♡ My <span>AI Coach</span></div>
+  <nav id="nav" class="hidden">
+    <button class="secondary" onclick="show('home')">בית</button>
+    <button class="secondary" onclick="show('habits')">הרגלים</button>
+    <button class="secondary" onclick="show('movement')">תנועה</button>
+    <button class="secondary" onclick="show('food')">רעיונות לאוכל</button>
+    <button class="secondary" onclick="show('coach')">המאמנת</button>
+    <button class="ghost" onclick="logout()">יציאה</button>
+  </nav>
+</header>
+
+<section id="welcome">
+  <div class="hero">
+    <span class="pill">המרחב האישי שלך</span>
+    <h1>צעדים קטנים.<br>הרגשה טובה. ♡</h1>
+    <p>My AI Coach עוזרת לך לבנות שגרה נעימה ובריאה, בקצב שלך — בלי לחץ, בלי השוואות ובלי מדידות גוף.</p>
+    <div class="actions"><button onclick="show('signup')">מתחילים</button><button class="secondary" onclick="show('login')">כבר יש לי חשבון</button></div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h3>🌷 הרגלים קטנים</h3><p class="muted">מעקב אחרי דברים שעושים לך טוב.</p></div>
+    <div class="card"><h3>🎧 תנועה בכיף</h3><p class="muted">רעיונות לפעילות שמתאימה למצב הרוח.</p></div>
+    <div class="card"><h3>🥑 אוכל מגוון</h3><p class="muted">השראה לארוחות ולנשנושים מזינים.</p></div>
+  </div>
+</section>
+
+<section id="signup" class="hidden card">
+  <h2>יוצרים חשבון ♡</h2>
+  <p class="muted">גרסת ההדגמה שומרת את הפרופיל במכשיר הזה בלבד.</p>
+  <label>איך קוראים לך?</label><input id="newName" placeholder="השם שלך">
+  <label>כתובת אימייל</label><input id="newEmail" type="email" placeholder="name@example.com">
+  <label>סיסמה (להדגמה בלבד)</label><input id="newPass" type="password" placeholder="בחרי סיסמה">
+  <div class="actions"><button onclick="signup()">יצירת פרופיל</button><button class="ghost" onclick="show('welcome')">חזרה</button></div>
+  <p class="muted">Google ואימות אמיתי דורשים חיבור לשירות התחברות ולשרת. הטופס הזה אינו מערכת חשבונות מאובטחת.</p>
+</section>
+
+<section id="login" class="hidden card">
+  <h2>ברוכה השבה ♡</h2>
+  <label>כתובת אימייל</label><input id="loginEmail" type="email">
+  <label>סיסמה</label><input id="loginPass" type="password">
+  <div class="actions"><button onclick="login()">כניסה</button><button class="ghost" onclick="show('welcome')">חזרה</button></div>
+  <p class="muted">התחברות פועלת רק לפרופיל ההדגמה שנוצר בדפדפן הזה.</p>
+</section>
+
+<section id="onboarding" class="hidden card">
+  <span class="pill">היכרות קצרה</span><h2 id="qTitle"></h2><div class="progress"><i id="qProgress"></i></div>
+  <div id="qOptions"></div><div class="actions"><button id="qNext" onclick="nextQ()">המשך</button></div>
+</section>
+
+<section id="home" class="hidden">
+  <div class="hero"><span class="pill">היי <b id="helloName"></b> ♡</span><h1>איזה כיף שאת כאן.</h1><p>לא צריך להספיק הכול. בחרי היום דבר אחד קטן שיעשה לך טוב.</p><div class="actions"><button onclick="show('habits')">למעקב ההרגלים שלי</button><button class="secondary" onclick="show('coach')">לדבר עם המאמנת</button></div></div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h3>ההרגלים שלי היום</h3><div class="big" id="habitCount">0/4</div><p class="muted">דברים קטנים שמצטברים לשגרה.</p></div>
+    <div class="card"><h3>הכוונה להיום</h3><p id="dailyTip">בחרי משהו קטן ונעים לעשות היום.</p></div>
+  </div>
+</section>
+
+<section id="habits" class="hidden card">
+  <h2>ההרגלים שלי 🌷</h2><p class="muted">סמני מה עשית היום. אפשר לשנות את הרשימה בכל זמן.</p>
+  <div id="habitList"></div><div class="actions"><button class="secondary" onclick="resetHabits()">איפוס ליום חדש</button><button class="ghost" onclick="show('home')">חזרה לבית</button></div>
+</section>
+
+<section id="movement" class="hidden">
+  <div class="card"><h2>תנועה שמתאימה לך 🎧</h2><p class="muted">המטרה היא ליהנות, להתחזק ולהרגיש טוב — לא לשנות את הגוף. בחרי לפי מה שמתאים לך היום, ועצרי אם משהו לא נעים.</p></div>
+  <div class="grid">
+    <div class="card"><h3>🚶 הליכה נעימה</h3><p>צאי לסיבוב קצר עם מוזיקה או עם מישהו שאת אוהבת.</p></div>
+    <div class="card"><h3>🧘 מתיחות עדינות</h3><p>כמה דקות של תנועה רכה ונשימות, בלי למשוך בכוח.</p></div>
+    <div class="card"><h3>💃 ריקוד</h3><p>שימי שיר שאת אוהבת ורקדי בדרך שלך.</p></div>
+    <div class="card"><h3>⚽ משחק</h3><p>כדור, אופניים או משחק תנועה עם חברים ומשפחה.</p></div>
+  </div>
+</section>
+
+<section id="food" class="hidden">
+  <div class="card"><h2>רעיונות לאוכל 🥑</h2><p class="muted">רעיונות להשראה בלבד. הגוף צריך אוכל מגוון ומספק, ואין צורך לספור או להגביל.</p></div>
+  <div class="grid">
+    <div class="card"><h3>🥚 ארוחת בוקר</h3><p>טוסט עם ביצה וירקות, לצד פרי.</p></div>
+    <div class="card"><h3>🥙 ארוחת צהריים</h3><p>פיתה עם חביתה או טונה, ירקות וממרח שאוהבים.</p></div>
+    <div class="card"><h3>🍓 משהו בין לבין</h3><p>יוגורט עם פרי וגרנולה, או כריך קטן.</p></div>
+    <div class="card"><h3>🍚 ארוחת ערב</h3><p>אורז או תפוחי אדמה לצד קטניות/ביצה/דג וירקות.</p></div>
+  </div>
+</section>
+
+<section id="coach" class="hidden card">
+  <h2>המאמנת שלך ♡</h2><p class="muted">זו כרגע הדגמה עם תשובות מוכנות, לא AI מחובר. אפשר לחבר מודל AI בהמשך דרך שרת מאובטח.</p>
+  <div class="chat" id="chat"><div class="bubble bot">היי! במה תרצי להתמקד היום — מצב רוח, הרגלים או רעיון קטן ליום נעים?</div></div>
+  <div class="actions"><input id="chatInput" placeholder="כתבי הודעה..." style="flex:1;min-width:180px;margin:0"><button onclick="sendChat()">שליחה</button></div>
+</section>
+
+<section id="profile" class="hidden card"><h2>הפרופיל שלי</h2><p id="profileInfo"></p></section>
+<footer>My AI Coach · גרסת אבטיפוס · להיות טובה לעצמך, צעד אחד בכל פעם ♡</footer>
+</div>
+<script>
+const questions=[
+ ["מה היית רוצה לקבל מהאתר?",["שגרה נעימה","יותר אנרגיה ביום-יום","רעיונות לאוכל מגוון","לזכור לקחת זמן לעצמי"]],
+ ["איזו פעילות הכי כיפית לך?",["הליכות","ריקוד","משחקי כדור","מתיחות ותנועה רגועה","עוד לא מצאתי"]],
+ ["מתי הכי נוח לך לפנות זמן לעצמך?",["בבוקר","אחר הצהריים","בערב","משתנה מיום ליום"]],
+ ["מה עוזר לך להרגיש טוב?",["מוזיקה","חברים ומשפחה","זמן שקט","להיות בחוץ","תחביבים"]],
+ ["איזה סגנון תזכורות מתאים לך?",["עדינות ומעודדות","קצרות וברורות","בלי תזכורות"]],
+ ["מה תרצי לעקוב אחריו?",["שתיית מים","שינה ומנוחה","תנועה מהנה","זמן לעצמי","הכול ביחד"]]
+];
+let qIndex=0,answers=[],selected=null,user=null;
+const ids=["welcome","signup","login","onboarding","home","habits","movement","food","coach","profile"];
+function show(id){ids.forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.getElementById('nav').classList.toggle('hidden',!user);if(id==='habits')renderHabits();if(id==='home')refreshHome();}
+function signup(){let name=document.getElementById('newName').value.trim(),email=document.getElementById('newEmail').value.trim(),pass=document.getElementById('newPass').value;if(!name||!email.includes('@')||pass.length<6){alert('מלאי שם, אימייל תקין וסיסמה של 6 תווים לפחות.');return;}user={name,email,pass};localStorage.setItem('coachDemoUser',JSON.stringify(user));startQuestions();}
+function login(){let saved=JSON.parse(localStorage.getItem('coachDemoUser')||'null');let email=document.getElementById('loginEmail').value,pass=document.getElementById('loginPass').value;if(!saved||saved.email!==email||saved.pass!==pass){alert('לא נמצא פרופיל הדגמה תואם בדפדפן הזה.');return;}user=saved;show('home');}
+function startQuestions(){qIndex=0;answers=[];renderQ();show('onboarding');}
+function renderQ(){let q=questions[qIndex];document.getElementById('qTitle').textContent=(qIndex+1)+'. '+q[0];document.getElementById('qProgress').style.width=((qIndex)/questions.length*100)+'%';document.getElementById('qOptions').innerHTML=q[1].map((v,i)=>`<button class="option ${selected===i?'selected':''}" onclick="pick(${i})">${v}</button>`).join('');document.getElementById('qNext').textContent=qIndex===questions.length-1?'סיום':'המשך';}
+function pick(i){selected=i;renderQ();}
+function nextQ(){if(selected===null){alert('בחרי תשובה כדי להמשיך.');return;}answers.push(questions[qIndex][1][selected]);selected=null;qIndex++;if(qIndex<questions.length)renderQ();else{localStorage.setItem('coachAnswers',JSON.stringify(answers));show('home');}}
+const habits=["לשתות מים במהלך היום","לאכול ארוחות מסודרות ומגוונות","לצאת לתנועה מהנה","לקחת רגע של מנוחה"];
+function getChecks(){return JSON.parse(localStorage.getItem('coachChecks')||'[false,false,false,false]');}
+function renderHabits(){let c=getChecks();document.getElementById('habitList').innerHTML=habits.map((h,i)=>`<label style="display:flex;align-items:center;gap:12px;padding:13px;border-bottom:1px solid var(--line)"><input type="checkbox" style="width:20px;margin:0" ${c[i]?'checked':''} onchange="toggleHabit(${i},this.checked)">${h}</label>`).join('');}
+function toggleHabit(i,v){let c=getChecks();c[i]=v;localStorage.setItem('coachChecks',JSON.stringify(c));renderHabits();refreshHome();}
+function resetHabits(){localStorage.setItem('coachChecks','[false,false,false,false]');renderHabits();refreshHome();}
+function refreshHome(){if(!user)return;document.getElementById('helloName').textContent=user.name;let c=getChecks();document.getElementById('habitCount').textContent=c.filter(Boolean).length+'/4';}
+function sendChat(){let input=document.getElementById('chatInput'),v=input.value.trim();if(!v)return;let chat=document.getElementById('chat');chat.innerHTML+=`<div class="bubble user"></div>`;chat.lastElementChild.textContent=v;let reply='תודה ששיתפת. אולי נבחר צעד קטן ונעים שמתאים לך כרגע? אפשר גם לדבר עם מבוגר שאת סומכת עליו אם משהו מכביד עלייך.';let b=document.createElement('div');b.className='bubble bot';b.textContent=reply;chat.appendChild(b);chat.scrollTop=chat.scrollHeight;input.value='';}
+function logout(){user=null;show('welcome');}
+(function init(){let saved=JSON.parse(localStorage.getItem('coachDemoUser')||'null');if(saved){user=saved;show('home');}else show('welcome');})();
+</script>
+</body>
+</html>'''
+
+path = Path("/mnt/data/my_ai_coach.html")
+path.write_text(html, encoding="utf-8")
+print(f"נוצר קובץ האתר: {path}")y
